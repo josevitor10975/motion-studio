@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Velt — Fintech Card Motion (9:16)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* BrandKit Tokens — Velt */
+      --color-bg: #090A0B;
+      --color-surface: #141618;
+      --color-surface-2: #1E2124;
+      --color-text: #F4F5F6;
+      --color-muted: #8C9299;
+      --color-accent: #C9F27B;
+      --color-line: rgba(244, 245, 246, 0.09);
+
+      /* Tipografia */
+      --font-display: 'Space Grotesk', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+
+      /* Grid 8pt */
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 32px;
+      --space-5: 40px;
+      --space-6: 48px;
+      --space-8: 64px;
+      --space-10: 80px;
+      --space-12: 96px;
+
+      /* Safe-Zone 9:16 (1080x1920) */
+      --safe-top: 200px;
+      --safe-right: 140px;
+      --safe-bottom: 340px;
+      --safe-left: 72px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background:
+        radial-gradient(920px 760px at 47% 36%, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.0) 68%),
+        radial-gradient(640px 520px at 46% 62%, rgba(201, 242, 123, 0.04) 0%, rgba(201, 242, 123, 0) 70%),
+        var(--color-bg);
+    }
+
+    /* Fundo arquitetônico sutil (decorativo) */
+    .bg-grid {
+      position: absolute;
+      inset: -120px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+      background-size: 96px 96px;
+      mask-image: radial-gradient(ellipse 68% 60% at 47% 48%, #000 0%, rgba(0, 0, 0, 0.28) 65%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 68% 60% at 47% 48%, #000 0%, rgba(0, 0, 0, 0.28) 65%, transparent 100%);
+      pointer-events: none;
+      transform-origin: center center;
+    }
+
+    /* Micro-linhas de moldura sutil (decorativo) */
+    .bg-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 47% 45%, transparent 38%, rgba(0, 0, 0, 0.62) 100%);
+      pointer-events: none;
+    }
+
+    /* Palco rigorosamente ancorado dentro da safe-zone 9:16 (868 x 1380) */
+    .safe-stage {
+      position: absolute;
+      left: var(--safe-left);
+      top: var(--safe-top);
+      width: 868px;
+      height: 1380px;
+      perspective: 1400px;
+      perspective-origin: 50% 42%;
+    }
+
+    /* Barra superior editorial discreta */
+    .top-rail {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .rail-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .rail-brand-text {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: var(--color-text);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .rail-meta-mask {
+      overflow: hidden;
+    }
+
+    .rail-meta {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    /* ---------- Cena 01–04: Cartão Virtual 3D ---------- */
+    .card-scene {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 230px;
+      height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+    }
+
+    .card-shadow {
+      position: absolute;
+      width: 680px;
+      height: 120px;
+      bottom: -48px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 70%);
+      filter: blur(26px);
+      pointer-events: none;
+    }
+
+    .card-rig {
+      position: relative;
+      width: 760px;
+      height: 478px;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    .card-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 36px;
+      padding: var(--space-6);
+      overflow: hidden;
+      background:
+        linear-gradient(138deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.01) 36%, rgba(0, 0, 0, 0.25) 100%),
+        repeating-linear-gradient(
+          115deg,
+          rgba(255, 255, 255, 0.016) 0px,
+          rgba(255, 255, 255, 0.016) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(160deg, #1E2124 0%, #141618 52%, #0D0F11 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 40px 90px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Borda sutil com acento lima no canto superior direito */
+    .card-edge-accent {
+      position: absolute;
+      top: 0;
+      right: 48px;
+      width: 160px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, var(--color-accent) 50%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Reflexo especular diagonal */
+    .card-sheen {
+      position: absolute;
+      top: -40%;
+      left: -40%;
+      width: 55%;
+      height: 180%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(244, 245, 246, 0.04) 30%,
+        rgba(244, 245, 246, 0.18) 50%,
+        rgba(201, 242, 123, 0.08) 60%,
+        transparent 100%
+      );
+      transform: skewX(-24deg) translateX(0px);
+      pointer-events: none;
+    }
+
+    /* Anéis geométricos gravados no fundo do cartão (decorativo) */
+    .card-engraving {
+      position: absolute;
+      right: -84px;
+      bottom: -104px;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      pointer-events: none;
+    }
+
+    .card-engraving::after {
+      content: '';
+      position: absolute;
+      inset: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 242, 123, 0.09);
+    }
+
+    .card-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-wordmark {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--color-text);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .card-tier {
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(9, 10, 11, 0.45);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .card-middle {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: 8px;
+    }
+
+    .card-chip {
+      width: 68px;
+      height: 50px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #D5DACF 0%, #9FA798 48%, #777E72 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-chip svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .card-number {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: rgba(244, 245, 246, 0.92);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .card-meta-group {
+      display: flex;
+      gap: var(--space-6);
+    }
+
+    .card-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-meta-label {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .card-meta-val {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--color-text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .card-network {
+      display: flex;
+      align-items: center;
+    }
+
+    .net-ring {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+    }
+
+    .net-ring.left {
+      background: rgba(244, 245, 246, 0.78);
+    }
+
+    .net-ring.right {
+      margin-left: -14px;
+      background: rgba(201, 242, 123, 0.85);
+      mix-blend-mode: screen;
+    }
+
+    /* ---------- Cena 02–04: Módulo de Saldo ---------- */
+    .balance-module {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 760px;
+      padding: var(--space-6) var(--space-5);
+      border-radius: 32px;
+      background: rgba(20, 22, 24, 0.72);
+      border: 1px solid var(--color-line);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      will-change: transform, opacity;
+    }
+
+    .balance-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+
+    .mask-box {
+      overflow: hidden;
+      padding: 4px 0;
+    }
+
+    .balance-label {
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(201, 242, 123, 0.08);
+      border: 1px solid rgba(201, 242, 123, 0.28);
+      transform-origin: center center;
+    }
+
+    .status-dot-wrap {
+      position: relative;
+      width: 10px;
+      height: 10px;
+    }
+
+    .status-dot {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
+
+    .status-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--color-accent);
+      opacity: 0;
+      transform: scale(1);
+    }
+
+    .status-text {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--color-accent);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .balance-value-mask {
+      overflow: hidden;
+      padding: 8px 0 12px 0;
+    }
+
+    .balance-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      will-change: transform, opacity;
+    }
+
+    .currency-prefix {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 500;
+      color: var(--color-muted);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .balance-number {
+      font-family: var(--font-display);
+      font-size: clamp(64px, 8.6vw, 94px);
+      font-weight: 700;
+      color: var(--color-text);
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .progress-rail {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(244, 245, 246, 0.09);
+      overflow: hidden;
+      margin-top: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(201, 242, 123, 0.55) 0%, var(--color-accent) 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .balance-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .balance-sub {
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--color-muted);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .balance-pct {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--color-text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    /* ---------- Cena 05: Fechamento (Logo SVG + Slogan) ---------- */
+    .end-scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .logo-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-5);
+      width: 100%;
+    }
+
+    .logo-mark-box {
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 40px;
+      background: rgba(20, 22, 24, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .wordmark-mask {
+      overflow: hidden;
+      padding: 6px 0;
+    }
+
+    .end-wordmark {
+      font-family: var(--font-display);
+      font-size: 86px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em; /* compensação ótica do letter-spacing final */
+      color: var(--color-text);
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+
+    .accent-rule {
+      width: 88px;
+      height: 3px;
+      background: var(--color-accent);
+      border-radius: 999px;
+      transform-origin: center center;
+    }
+
+    .slogan-mask {
+      overflow: hidden;
+      padding: 8px 0;
+    }
+
+    .end-slogan {
+      font-family: var(--font-body);
+      font-size: 38px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--color-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .end-slogan strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .end-footer {
+      position: absolute;
+      bottom: 48px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .end-footer-text {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="bg-grid" id="bgGrid" data-decorative="true"></div>
+    <div class="bg-vignette" data-decorative="true"></div>
+
+    <main class="safe-stage">
+      <!-- Header editorial sutil -->
+      <header class="top-rail" id="topRail">
+        <div class="rail-brand">
+          <svg width="26" height="26" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M8 10 L24 38 L32 24" stroke="#F4F5F6" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter" />
+            <path d="M28 10 L40 10 L32 24" stroke="#C9F27B" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter" />
+          </svg>
+          <span class="rail-brand-text">VELT</span>
+        </div>
+        <div class="rail-meta-mask">
+          <div class="rail-meta" id="railMeta">CONTA DIGITAL</div>
+        </div>
+      </header>
+
+      <!-- Cartão Virtual 3D -->
+      <section class="card-scene" id="cardScene">
+        <div class="card-shadow" id="cardShadow" data-decorative="true"></div>
+        <div class="card-rig" id="cardRig">
+          <div class="card-face">
+            <div class="card-edge-accent" id="cardEdgeAccent" data-decorative="true"></div>
+            <div class="card-sheen" id="cardSheen" data-decorative="true"></div>
+            <div class="card-engraving" data-decorative="true"></div>
+
+            <div class="card-top">
+              <div class="card-brand-lockup">
+                <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <path d="M8 10 L24 38 L32 24" stroke="#F4F5F6" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter" />
+                  <path d="M28 10 L40 10 L32 24" stroke="#C9F27B" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter" />
+                  <circle cx="40" cy="36" r="3" fill="#C9F27B" />
+                </svg>
+                <span class="card-wordmark">VELT</span>
+              </div>
+              <span class="card-tier">VIRTUAL</span>
+            </div>
+
+            <div class="card-middle">
+              <div class="card-chip" data-decorative="true">
+                <svg viewBox="0 0 68 50" fill="none">
+                  <rect x="0.5" y="0.5" width="67" height="49" rx="9.5" stroke="rgba(255,255,255,0.28)" />
+                  <line x1="22" y1="0" x2="22" y2="50" stroke="rgba(30,33,36,0.45)" stroke-width="1.5" />
+                  <line x1="46" y1="0" x2="46" y2="50" stroke="rgba(30,33,36,0.45)" stroke-width="1.5" />
+                  <line x1="0" y1="17" x2="68" y2="17" stroke="rgba(30,33,36,0.45)" stroke-width="1.5" />
+                  <line x1="0" y1="33" x2="68" y2="33" stroke="rgba(30,33,36,0.45)" stroke-width="1.5" />
+                  <rect x="22" y="17" width="24" height="16" rx="3" stroke="rgba(30,33,36,0.45)" stroke-width="1.5" />
+                </svg>
+              </div>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7.5 16.5C10.5 13.5 10.5 10.5 7.5 7.5" stroke="rgba(244,245,246,0.48)" stroke-width="2" stroke-linecap="round" />
+                <path d="M11.5 19C16 14.5 16 9.5 11.5 5" stroke="rgba(244,245,246,0.68)" stroke-width="2" stroke-linecap="round" />
+                <path d="M15.5 21C21.5 15 21.5 9 15.5 3" stroke="rgba(201,242,123,0.85)" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div class="card-bottom">
+              <div class="card-number">••••  ••••  ••••  4821</div>
+              <div class="card-footer-row">
+                <div class="card-meta-group">
+                  <div class="card-meta-item">
+                    <span class="card-meta-label">Titular</span>
+                    <span class="card-meta-val">VELT MEMBER</span>
+                  </div>
+                  <div class="card-meta-item">
+                    <span class="card-meta-label">Validade</span>
+                    <span class="card-meta-val">09/30</span>
+                  </div>
+                </div>
+                <div class="card-network" data-decorative="true">
+                  <div class="net-ring left"></div>
+                  <div class="net-ring right"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Módulo de Saldo Animado -->
+      <section class="balance-module" id="balanceModule">
+        <div class="balance-header">
+          <div class="mask-box">
+            <div class="balance-label" id="balanceLabel">SALDO DISPONÍVEL</div>
+          </div>
+          <div class="status-badge" id="statusBadge">
+            <div class="status-dot-wrap" data-decorative="true">
+              <span class="status-dot"></span>
+              <span class="status-pulse" id="statusPulse"></span>
+            </div>
+            <span class="status-text">Conta ativa</span>
+          </div>
+        </div>
+
+        <div class="balance-value-mask">
+          <div class="balance-value-row" id="balanceValueRow">
+            <span class="currency-prefix">R$</span>
+            <span class="balance-number" id="balanceNumber">0,00</span>
+          </div>
+        </div>
+
+        <div class="progress-rail" data-decorative="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="balance-footer">
+          <div class="mask-box">
+            <div class="balance-sub" id="balanceSub">Rendimento líquido em 30d</div>
+          </div>
+          <div class="mask-box">
+            <div class="balance-pct" id="balancePct">0%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cena Final: Logo SVG + Slogan de 3 palavras -->
+      <section class="end-scene" id="endScene">
+        <div class="logo-lockup">
+          <div class="logo-mark-box" id="logoMarkBox">
+            <svg width="96" height="96" viewBox="0 0 48 48" fill="none" role="img" aria-label="Logo Velt">
+              <path
+                id="logoStrokeMain"
+                d="M8 10 L24 38 L32 24"
+                stroke="#F4F5F6"
+                stroke-width="4.5"
+                stroke-linecap="square"
+                stroke-linejoin="miter"
+              />
+              <path
+                id="logoStrokeAccent"
+                d="M28 10 L40 10 L32 24"
+                stroke="#C9F27B"
+                stroke-width="4.5"
+                stroke-linecap="square"
+                stroke-linejoin="miter"
+              />
+              <circle
+                id="logoDot"
+                cx="40"
+                cy="36"
+                r="3.2"
+                fill="#C9F27B"
+              />
+            </svg>
+          </div>
+
+          <div class="wordmark-mask">
+            <div class="end-wordmark" id="endWordmark">VELT</div>
+          </div>
+
+          <div class="accent-rule" id="accentRule" data-decorative="true"></div>
+
+          <div class="slogan-mask">
+            <div class="end-slogan" id="endSlogan"><strong>Controle</strong> sem ruído.</div>
+          </div>
+        </div>
+
+        <div class="end-footer">
+          <div class="mask-box">
+            <div class="end-footer-text" id="endFooterText">BANCO DIGITAL MINIMALISTA</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Utilitários determinísticos ----------
+      function clamp(v, min = 0, max = 1) {
+        return Math.min(max, Math.max(min, v));
+      }
+
+      function progress(timeMs, startMs, endMs) {
+        if (endMs <= startMs) return timeMs >= endMs ? 1 : 0;
+        return clamp((timeMs - startMs) / (endMs - startMs), 0, 1);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      // Solver exato de cubic-bezier (Newton-Raphson + fallback bisseção)
+      function cubicBezier(x1, y1, x2, y2) {
+        const cx = 3 * x1;
+        const bx = 3 * (x2 - x1) - cx;
+        const ax = 1 - cx - bx;
+
+        const cy = 3 * y1;
+        const by = 3 * (y2 - y1) - cy;
+        const ay = 1 - cy - by;
+
+        function sampleX(t) {
+          return ((ax * t + bx) * t + cx) * t;
+        }
+        function sampleY(t) {
+          return ((ay * t + by) * t + cy) * t;
+        }
+        function sampleDX(t) {
+          return (3 * ax * t + 2 * bx) * t + cx;
+        }
+
+        return function ease(x) {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          let t = x;
+          for (let i = 0; i < 6; i++) {
+            const dx = sampleDX(t);
+            if (Math.abs(dx) < 1e-6) break;
+            t -= (sampleX(t) - x) / dx;
+            t = clamp(t, 0, 1);
+          }
+          // Refino por bisseção para máxima precisão determinística
+          let lo = 0;
+          let hi = 1;
+          for (let i = 0; i < 8; i++) {
+            const val = sampleX(t);
+            if (Math.abs(val - x) < 1e-5) break;
+            if (val < x) lo = t;
+            else hi = t;
+            t = (lo + hi) * 0.5;
+          }
+          return sampleY(t);
+        };
+      }
+
+      // Curvas do BrandKit & Design Tokens
+      const easeSnapOut = cubicBezier(0.16, 1, 0.3, 1);
+      const easeExitIn = cubicBezier(0.7, 0, 0.84, 0);
+      const easeSmoothInOut = cubicBezier(0.65, 0, 0.35, 1);
+      const easePop = cubicBezier(0.34, 1.56, 0.64, 1);
+
+      // Formatação BRL sem depender de locale inconsistente
+      function formatBRL(value) {
+        const centsTotal = Math.round(value * 100);
+        const reais = Math.floor(centsTotal / 100);
+        const cents = String(centsTotal % 100).padStart(2, '0');
+        const reaisStr = String(reais).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return `${reaisStr},${cents}`;
+      }
+
+      // ---------- Cache de elementos ----------
+      const el = {
+        bgGrid: document.getElementById('bgGrid'),
+        topRail: document.getElementById('topRail'),
+        railMeta: document.getElementById('railMeta'),
+        cardScene: document.getElementById('cardScene'),
+        cardRig: document.getElementById('cardRig'),
+        cardShadow: document.getElementById('cardShadow'),
+        cardSheen: document.getElementById('cardSheen'),
+        balanceModule: document.getElementById('balanceModule'),
+        balanceLabel: document.getElementById('balanceLabel'),
+        statusBadge: document.getElementById('statusBadge'),
+        statusPulse: document.getElementById('statusPulse'),
+        balanceValueRow: document.getElementById('balanceValueRow'),
+        balanceNumber: document.getElementById('balanceNumber'),
+        progressFill: document.getElementById('progressFill'),
+        balanceSub: document.getElementById('balanceSub'),
+        balancePct: document.getElementById('balancePct'),
+        endScene: document.getElementById('endScene'),
+        logoMarkBox: document.getElementById('logoMarkBox'),
+        logoStrokeMain: document.getElementById('logoStrokeMain'),
+        logoStrokeAccent: document.getElementById('logoStrokeAccent'),
+        logoDot: document.getElementById('logoDot'),
+        endWordmark: document.getElementById('endWordmark'),
+        accentRule: document.getElementById('accentRule'),
+        endSlogan: document.getElementById('endSlogan'),
+        endFooterText: document.getElementById('endFooterText'),
+      };
+
+      // Preparação do comprimento real dos strokes SVG
+      const mainLen = el.logoStrokeMain.getTotalLength();
+      const accentLen = el.logoStrokeAccent.getTotalLength();
+      el.logoStrokeMain.style.strokeDasharray = `${mainLen}`;
+      el.logoStrokeAccent.style.strokeDasharray = `${accentLen}`;
+      el.logoDot.style.transformOrigin = '40px 36px';
+
+      const TARGET_BALANCE = 14850.00;
+
+      // ---------- Timeline Determinística (0..6000ms @ 120 BPM) ----------
+      window.seekTo = function seekTo(rawTimeMs) {
+        const t = clamp(Number(rawTimeMs) || 0, 0, 6000);
+
+        // Fundo com paralaxe mínima contínua
+        const gridY = lerp(0, -48, t / 6000);
+        const gridScale = lerp(1.0, 1.05, easeSmoothInOut(t / 6000));
+        el.bgGrid.style.transform = `translate3d(0, ${gridY.toFixed(2)}px, 0) scale(${gridScale.toFixed(4)})`;
+
+        // Header superior editorial (visível durante Cenas 01–04, recolhe para fechamento limpo)
+        const railExit = easeExitIn(progress(t, 4020, 4420));
+        const railOpacity = 1 - railExit;
+        el.topRail.style.opacity = railOpacity.toFixed(3);
+        el.topRail.style.transform = `translate3d(0, ${lerp(0, -24, railExit).toFixed(2)}px, 0)`;
+
+        // ---------- Cartão Virtual 3D ----------
+        // Cena 01 (0–1000ms): entra de baixo com leve inclinação 3D (já parcialmente presente em 0ms)
+        const cardEnter = easeSnapOut(progress(t, 0, 950));
+        // Cena 02 (1000–1500ms): sobe suavemente para abrir espaço ao módulo de saldo
+        const cardShiftUp = easeSmoothInOut(progress(t, 950, 1500));
+        // Micro-flutuação contida durante Cena 03 (1500–4000ms)
+        const floatWave = Math.sin(clamp((t - 1500) / 2500, 0, 1) * Math.PI * 2);
+        const floatActive = progress(t, 1450, 1650) * (1 - progress(t, 3850, 4050));
+        // Cena 04 (4000–4480ms): recua em profundidade 3D e sai suavemente
+        const cardExit = easeExitIn(progress(t, 3980, 4460));
+
+        const cardY =
+          lerp(240, 90, cardEnter) +
+          lerp(0, -172, cardShiftUp) +
+          floatWave * 7 * floatActive +
+          lerp(0, -180, cardExit);
+
+        const cardZ = lerp(-120, 0, cardEnter) + lerp(0, -260, cardExit);
+        const cardScale =
+          lerp(0.92, 1.0, cardEnter) *
+          lerp(1.0, 0.94, cardShiftUp) *
+          lerp(1.0, 0.84, cardExit);
+
+        const rotX =
+          lerp(18, 8, cardEnter) +
+          lerp(0, -5, cardShiftUp) +
+          floatWave * 1.4 * floatActive +
+          lerp(0, 18, cardExit);
+
+        const rotY =
+          lerp(-20, -9, cardEnter) +
+          lerp(0, 5, cardShiftUp) +
+          Math.cos(clamp((t - 1500) / 2500, 0, 1) * Math.PI * 2) * 1.8 * floatActive +
+          lerp(0, 10, cardExit);
+
+        const rotZ =
+          lerp(-4.5, -1.2, cardEnter) +
+          lerp(0, 1.2, cardShiftUp) +
+          lerp(0, 2.5, cardExit);
+
+        const cardOpacity = lerp(0.88, 1, progress(t, 0, 260)) * (1 - cardExit);
+        el.cardScene.style.opacity = cardOpacity.toFixed(3);
+        el.cardRig.style.transform = `translate3d(0, ${cardY.toFixed(2)}px, ${cardZ.toFixed(2)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${cardScale.toFixed(4)})`;
+
+        // Sombra acompanha elevação e saída
+        const shadowScale = lerp(0.85, 1, cardEnter) * lerp(1, 0.88, cardShiftUp) * lerp(1, 0.65, cardExit);
+        const shadowOpacity = lerp(0.45, 0.88, cardEnter) * lerp(1, 0.72, cardShiftUp) * (1 - cardExit);
+        el.cardShadow.style.opacity = shadowOpacity.toFixed(3);
+        el.cardShadow.style.transform = `translate3d(0, ${(lerp(90, 0, cardShiftUp) + cardExit * -40).toFixed(2)}px, 0) scale(${shadowScale.toFixed(3)})`;
+
+        // Varredura especular diagonal (passa na entrada 250–1050ms e sutilmente no clímax 2900–3650ms)
+        const sheen1 = progress(t, 180, 1050);
+        const sheen2 = progress(t, 2850, 3650);
+        const sheenPos = t < 2000 ? lerp(-240, 1450, easeSmoothInOut(sheen1)) : lerp(-240, 1450, easeSmoothInOut(sheen2));
+        const sheenVis = t < 2000 ? Math.sin(sheen1 * Math.PI) : Math.sin(sheen2 * Math.PI) * 0.65;
+        el.cardSheen.style.opacity = clamp(sheenVis, 0, 1).toFixed(3);
+        el.cardSheen.style.transform = `skewX(-24deg) translateX(${sheenPos.toFixed(1)}px)`;
+
+        // ---------- Módulo de Saldo ----------
+        const balEnter = easeSnapOut(progress(t, 1000, 1480));
+        const balExit = easeExitIn(progress(t, 3960, 4420));
+        const balOpacity = clamp(balEnter, 0, 1) * (1 - balExit);
+        const balCardY = lerp(64, 0, balEnter) + lerp(0, -48, balExit);
+
+        el.balanceModule.style.opacity = balOpacity.toFixed(3);
+        el.balanceModule.style.transform = `translate3d(0, ${balCardY.toFixed(2)}px, 0) scale(${lerp(1, 0.96, balExit).toFixed(4)})`;
+
+        // Máscaras internas com stagger rítmico
+        const labelEnter = easeSnapOut(progress(t, 1080, 1480));
+        el.balanceLabel.style.transform = `translate3d(0, ${lerp(115, 0, labelEnter).toFixed(2)}%, 0)`;
+
+        const badgePop = easePop(progress(t, 1180, 1520));
+        el.statusBadge.style.opacity = clamp(progress(t, 1160, 1360), 0, 1).toFixed(3);
+        el.statusBadge.style.transform = `scale(${lerp(0.84, 1, badgePop).toFixed(4)})`;
+
+        const valueMaskEnter = easeSnapOut(progress(t, 1220, 1560));
+        const valueExit = easeExitIn(progress(t, 3960, 4340));
+        el.balanceValueRow.style.transform = `translate3d(0, ${(lerp(115, 0, valueMaskEnter) + lerp(0, -110, valueExit)).toFixed(2)}%, 0)`;
+
+        // Contagem de saldo: R$ 0,00 -> R$ 14.850,00 com desaceleração suave (1500–3500ms)
+        const countRaw = progress(t, 1500, 3500);
+        const countEased = countRaw >= 1 ? 1 : 1 - Math.pow(1 - countRaw, 2.4);
+        const currentBalance = TARGET_BALANCE * countEased;
+        el.balanceNumber.textContent = formatBRL(currentBalance);
+        el.progressFill.style.transform = `scaleX(${countEased.toFixed(4)})`;
+        const pct = countRaw >= 1 ? 100 : Math.min(99, Math.floor(countEased * 100));
+        el.balancePct.textContent = `${pct}%`;
+
+        const subEnter = easeSnapOut(progress(t, 1320, 1680));
+        el.balanceSub.style.transform = `translate3d(0, ${lerp(115, 0, subEnter).toFixed(2)}%, 0)`;
+        el.balancePct.style.transform = `translate3d(0, ${lerp(115, 0, subEnter).toFixed(2)}%, 0)`;
+
+        // Pulso sutil de confirmação quando o saldo crava em R$ 14.850,00 (3500–4000ms)
+        const pulseT = progress(t, 3480, 4050);
+        if (pulseT > 0 && pulseT < 1) {
+          el.statusPulse.style.opacity = ((1 - pulseT) * 0.85).toFixed(3);
+          el.statusPulse.style.transform = `scale(${lerp(1, 2.8, easeSnapOut(pulseT)).toFixed(3)})`;
+        } else {
+          el.statusPulse.style.opacity = '0';
+          el.statusPulse.style.transform = 'scale(1)';
+        }
+
+        // ---------- Cena 05: Logo SVG + Slogan ----------
+        const endVis = progress(t, 4280, 4460);
+        el.endScene.style.opacity = endVis.toFixed(3);
+
+        // Container do ícone sobe com assentamento limpo
+        const boxEnter = easeSnapOut(progress(t, 4300, 4880));
+        el.logoMarkBox.style.transform = `translate3d(0, ${lerp(36, 0, boxEnter).toFixed(2)}px, 0) scale(${lerp(0.9, 1, boxEnter).toFixed(4)})`;
+
+        // Stroke draw do monograma SVG
+        const drawMain = easeSnapOut(progress(t, 4320, 4960));
+        const drawAccent = easeSnapOut(progress(t, 4480, 5080));
+        el.logoStrokeMain.style.strokeDashoffset = `${(mainLen * (1 - drawMain)).toFixed(2)}`;
+        el.logoStrokeAccent.style.strokeDashoffset = `${(accentLen * (1 - drawAccent)).toFixed(2)}`;
+
+        // Micro-pop no ponto #C9F27B
+        const dotPop = easePop(progress(t, 4880, 5200));
+        el.logoDot.style.opacity = clamp(progress(t, 4860, 5020), 0, 1).toFixed(3);
+        el.logoDot.style.transform = `scale(${lerp(0, 1, dotPop).toFixed(4)})`;
+
+        // Wordmark, filete e slogan de 3 palavras
+        const wmEnter = easeSnapOut(progress(t, 4640, 5140));
+        el.endWordmark.style.transform = `translate3d(0, ${lerp(115, 0, wmEnter).toFixed(2)}%, 0)`;
+
+        const ruleEnter = easeSnapOut(progress(t, 4820, 5260));
+        el.accentRule.style.transform = `scaleX(${ruleEnter.toFixed(4)})`;
+
+        const sloganEnter = easeSnapOut(progress(t, 4920, 5420));
+        el.endSlogan.style.transform = `translate3d(0, ${lerp(115, 0, sloganEnter).toFixed(2)}%, 0)`;
+
+        const footerEnter = easeSnapOut(progress(t, 5080, 5520));
+        el.endFooterText.style.transform = `translate3d(0, ${lerp(115, 0, footerEnter).toFixed(2)}%, 0)`;
+      };
+
+      // Estado inicial determinístico (t = 0ms)
+      window.seekTo(0);
+    })();
+  </script>
+</body>
+</html>

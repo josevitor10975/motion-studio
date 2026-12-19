@@ -1,0 +1,13 @@
+{
+  "bpm": 120,
+  "durationMs": 6000,
+  "note": "Cues planejados conforme o Beat Grid aprovado. Adicione os arquivos correspondentes em assets/sfx/ antes do render final ou mantenha vazio para compilação video-only.",
+  "cues": [
+    { "file": "assets/sfx/whoosh_soft_01.wav", "startMs": 0, "volume": 0.75 },
+    { "file": "assets/sfx/pop_ui_01.wav", "startMs": 1000, "volume": 0.65 },
+    { "file": "assets/sfx/riser_short_1s.wav", "startMs": 2500, "volume": 0.5 },
+    { "file": "assets/sfx/click_crisp_01.wav", "startMs": 3500, "volume": 0.8 },
+    { "file": "assets/sfx/whoosh_fast_02.wav", "startMs": 4000, "volume": 0.75 },
+    { "file": "assets/sfx/hit_logo_01.wav", "startMs": 4500, "volume": 0.85 }
+  ]
+}
